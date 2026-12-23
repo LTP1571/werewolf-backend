@@ -1,0 +1,14 @@
+-- Bảng cho database werewolf. Chạy nhiều lần được, không xoá gì.
+CREATE SEQUENCE IF NOT EXISTS faction_seq START WITH 1 INCREMENT BY 50;
+CREATE SEQUENCE IF NOT EXISTS game_role_seq START WITH 1 INCREMENT BY 50;
+
+CREATE TABLE IF NOT EXISTS faction (
+    id   BIGINT       NOT NULL PRIMARY KEY,
+    name VARCHAR(255) NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS game_role (
+    id         BIGINT       NOT NULL PRIMARY KEY,
+    name       VARCHAR(255) NOT NULL,
+    faction_id BIGINT       NOT NULL REFERENCES faction (id)
+);
