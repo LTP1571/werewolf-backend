@@ -52,15 +52,12 @@ Entities are never returned directly — every endpoint returns a DTO.
 
 ### 1. Create the database
 
-```sql
-CREATE DATABASE werewolf;
-```
-
-Tables are created automatically by Hibernate on first run (`spring.jpa.hibernate.ddl-auto=update`).
+On Windows, run `Cai-database.bat`. It creates the `werewolf` database and the tables in `schema.sql` if they are missing.
+Hibernate only checks the tables (`spring.jpa.hibernate.ddl-auto=validate`); it does not create them.
 
 ### 2. Set the database password
 
-The password is read from an environment variable, not stored in the code.
+The password is not stored in the code. Either put `DB_PASSWORD=your_password` in a `local.properties` file in the project root (do not commit it), or set an environment variable.
 
 Windows (PowerShell):
 ```powershell

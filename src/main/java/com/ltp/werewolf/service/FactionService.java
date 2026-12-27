@@ -60,6 +60,7 @@ public class FactionService {
             throw new FactionHasRolesException("Faction with the id "+id+" still has roles");
         }
 
+
     }
 
     private FactionResponse toResponse (Faction faction){
