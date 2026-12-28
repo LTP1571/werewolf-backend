@@ -1,6 +1,9 @@
 package com.ltp.werewolf.exception;
 
 import com.ltp.werewolf.dto.ErrorResponse;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -15,6 +18,8 @@ import java.util.Map;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     @ExceptionHandler(FactionNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleFactionNotFound(FactionNotFoundException ex) {
@@ -40,8 +45,6 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.BAD_REQUEST, "Validation failed", errors);
     }
 
-
-
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ErrorResponse> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
         String expectedType;
@@ -49,7 +52,8 @@ public class GlobalExceptionHandler {
             expectedType = ex.getRequiredType().getSimpleName();
         } else {
             expectedType = "unknown";
-        }        Map<String, String> errors = new HashMap<>();
+        }
+        Map<String, String> errors = new HashMap<>();
         errors.put(ex.getName(), "Invalid value '" + ex.getValue() + "', expected type " + expectedType);
         return build(HttpStatus.BAD_REQUEST, "Invalid parameter", errors);
     }
@@ -59,8 +63,33 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.BAD_REQUEST, "Malformed JSON request", null);
     }
 
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErrorResponse> handleDataIntegrityViolation(DataIntegrityViolationException ex) {
+        log.warn("Database constraint violation: {}", ex.getMostSpecificCause().getMessage());
+        return build(HttpStatus.CONFLICT, "The operation violates a database constraint", null);
+    }
+
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ErrorResponse> handleException(Exception ex) {
+        ResponseEntity<ErrorResponse> response;
+        if (ex instanceof org.springframework.web.ErrorResponse error) {
+            response = ResponseEntity.status(error.getStatusCode())
+                    .headers(error.getHeaders())
+                    .body(new ErrorResponse("Request failed", null));
+        } else {
+            response = build(HttpStatus.INTERNAL_SERVER_ERROR, "Unexpected server error", null);
+        }
+
+        if (response.getStatusCode().is5xxServerError()) {
+            log.error("Request failed with status {}", response.getStatusCode(), ex);
+        } else {
+            log.warn("Request rejected with status {}: {}", response.getStatusCode(), ex.getMessage());
+        }
+        return response;
+    }
+
     private ResponseEntity<ErrorResponse> build(HttpStatus status, String message, Map<String, String> errors) {
         return ResponseEntity.status(status).body(new ErrorResponse(message, errors));
     }
-
 }

@@ -11,6 +11,7 @@ import com.ltp.werewolf.dto.GameRoleResponse;
 import com.ltp.werewolf.dto.CreateGameRoleRequest;
 import com.ltp.werewolf.dto.UpdateGameRoleRequest;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,7 +29,7 @@ public class GameRoleService {
 
 
     public List<GameRoleResponse> findAll() {
-        List<GameRole> gameRoles = repository.findAll();
+        List<GameRole> gameRoles = repository.findAllWithFaction();
         List<GameRoleResponse> result = new ArrayList<>();
         for (int i = 0; i < gameRoles.size(); i++) {
             GameRole t = gameRoles.get(i);
@@ -42,7 +43,7 @@ public class GameRoleService {
                 orElseThrow(() -> new GameRoleNotFoundException("Game role not found with id: " + id));
         return toResponse(exist);
     }
-
+    @Transactional
     public GameRoleResponse create(CreateGameRoleRequest request) {
         GameRole gameRole = new GameRole();
         gameRole.setName(request.getName());
@@ -53,7 +54,7 @@ public class GameRoleService {
         repository.save(gameRole);
         return toResponse(gameRole);
     }
-
+    @Transactional
     public GameRoleResponse update(Long id, UpdateGameRoleRequest request){
         GameRole exist1 = repository.
                 findById(id).
@@ -67,7 +68,7 @@ public class GameRoleService {
         return toResponse(exist1);
 
     }
-
+    @Transactional
     public void delete(Long id){
         boolean result=repository.existsById(id);
 

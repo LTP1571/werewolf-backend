@@ -7,7 +7,9 @@ import com.ltp.werewolf.entity.Faction;
 import com.ltp.werewolf.dto.FactionResponse;
 import com.ltp.werewolf.dto.CreateFactionRequest;
 import com.ltp.werewolf.dto.UpdateFactionRequest;
+import com.ltp.werewolf.repository.GameRoleRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,11 +17,12 @@ import java.util.List;
 @Service
 public class FactionService {
     private final FactionRepository repository;
+    private final GameRoleRepository gameRoleRepository;
 
-    public FactionService(FactionRepository repository) {
+    public FactionService(FactionRepository repository, GameRoleRepository gameRoleRepository) {
         this.repository = repository;
+        this.gameRoleRepository = gameRoleRepository;
     }
-
 
     public List<FactionResponse> findAll(){
         List<Faction> factions=repository.findAll();
@@ -35,26 +38,26 @@ public class FactionService {
         Faction exist=repository.findById(id).orElseThrow(()->new FactionNotFoundException("Faction not found with id: " + id));
         return toResponse(exist);
     }
-
-    public FactionResponse create(CreateFactionRequest FactionRequest){
+    @Transactional
+    public FactionResponse create(CreateFactionRequest request ){
         Faction faction = new Faction();
-        faction.setName(FactionRequest.getName());
+        faction.setName(request .getName());
         Faction saved=repository.save(faction);
         return toResponse(saved);
     }
-
-    public FactionResponse update(Long id, UpdateFactionRequest FactionRequest){
+    @Transactional
+    public FactionResponse update(Long id, UpdateFactionRequest request ){
         Faction exist=repository.findById(id).orElseThrow(()->new FactionNotFoundException("Faction not found with id: " + id));
-        exist.setName(FactionRequest.getName());
+        exist.setName(request .getName());
         Faction saved=repository.save(exist);
         return toResponse(saved);
     }
-
+    @Transactional
     public void delete(Long id) {
 
         Faction exist=repository.findById(id).orElseThrow(()->new FactionNotFoundException("Faction not found with id: " + id));
 
-        if (exist.getGameRoles().isEmpty()) {
+        if (!gameRoleRepository.existsByFactionId(exist.getId())) {
             repository.deleteById(id);
         } else {
             throw new FactionHasRolesException("Faction with the id "+id+" still has roles");
