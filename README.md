@@ -14,21 +14,17 @@ One faction can have many game roles; each game role belongs to exactly one fact
 ## Project structure
 
 ```
-src/main/java
-├── com/ltp/werewolf
-│   ├── Faction.java, GameRole.java                  # JPA entities
-│   ├── FactionRepository.java, GameRoleRepository.java
-│   ├── FactionService.java, GameRoleService.java    # business logic
-│   ├── FactionController.java, GameRoleController.java
-│   ├── FactionNotFoundException.java
-│   ├── GameRoleNotFoundException.java
-│   ├── FactionHasRolesException.java
-│   └── GlobalExceptionHandler.java             # maps exceptions to HTTP responses
-└── dto                                         # request/response objects
-    ├── FactionResponse, GameRoleResponse
-    ├── CreateFactionRequest, UpdateFactionRequest
-    ├── CreateGameRoleRequest, UpdateGameRoleRequest
-    └── ErrorResponse
+src/main/java/com/ltp/werewolf
+├── WerewolfApplication.java
+├── config/          # CorsConfig
+├── controller/      # FactionController, GameRoleController
+├── service/         # FactionService, GameRoleService (business logic)
+├── repository/      # FactionRepository, GameRoleRepository
+├── entity/          # Faction, GameRole (JPA entities)
+├── dto/             # request/response objects
+└── exception/       # custom exceptions + GlobalExceptionHandler (maps them to HTTP responses)
+src/test/java/com/ltp/werewolf/service   # unit tests
+frontend/index.html                      # simple web page that calls the API
 ```
 
 Entities are never returned directly — every endpoint returns a DTO.
@@ -158,8 +154,8 @@ Response `201 Created`:
 
 | Request               | Field      | Rule                          |
 |-----------------------|------------|-------------------------------|
-| Create/Update faction  | `name`     | required, not blank           |
-| Create/Update game role    | `name`     | required, not blank           |
+| Create/Update faction  | `name`     | required, not blank, max 255 characters |
+| Create/Update game role    | `name`     | required, not blank, max 255 characters |
 | Create/Update game role    | `factionId` | required                      |
 
 ## Error format
@@ -198,6 +194,16 @@ Faction still has roles — `409 Conflict`:
   "errors": null
 }
 ```
+
+Other errors use the same body:
+
+| Status | `message` | When |
+|--------|-----------|------|
+| 400 | `Invalid parameter` | a path value has the wrong type, e.g. `/api/factions/abc` |
+| 400 | `Malformed JSON request` | the body is not valid JSON |
+| 409 | `The operation violates a database constraint` | the database rejects the change |
+| 404, 405, 415, ... | `Request failed` | unknown URL, unsupported method or content type |
+| 500 | `Unexpected server error` | anything else; details go to the server log only |
 
 ## Running the tests
 
