@@ -4,7 +4,7 @@ CREATE SEQUENCE IF NOT EXISTS game_role_seq START WITH 1 INCREMENT BY 50;
 
 CREATE TABLE IF NOT EXISTS faction (
     id   BIGINT       NOT NULL PRIMARY KEY,
-    name VARCHAR(255) NOT NULL
+    name VARCHAR(255) NOT NULL CONSTRAINT faction_name_not_blank CHECK (trim(name) <> '')
 );
 
 CREATE TABLE IF NOT EXISTS game_role (
