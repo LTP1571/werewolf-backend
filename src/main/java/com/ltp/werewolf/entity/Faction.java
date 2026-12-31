@@ -1,6 +1,7 @@
 package com.ltp.werewolf.entity;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -11,7 +12,7 @@ public class Faction {
     @GeneratedValue
     @Id
     private Long id;
-    @Column(nullable = false)
+    @NotBlank
     private String name;
     @OneToMany(mappedBy = "faction")
     private List<GameRole> gameRoles = new ArrayList<>();
