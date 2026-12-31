@@ -1,13 +1,14 @@
 package com.ltp.werewolf.entity;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
 
 @Entity
 public class GameRole {
     @GeneratedValue
     @Id
     private Long id;
-    @Column(nullable = false)
+    @NotBlank
     private String name;
     @JoinColumn(name = "faction_id", nullable = false) //bảng game_role sẽ có một cột tên faction_id
     @ManyToOne //nhiều GameRole trỏ về một Faction

@@ -9,6 +9,6 @@ CREATE TABLE IF NOT EXISTS faction (
 
 CREATE TABLE IF NOT EXISTS game_role (
     id         BIGINT       NOT NULL PRIMARY KEY,
-    name       VARCHAR(255) NOT NULL,
+    name       VARCHAR(255) NOT NULL CONSTRAINT game_role_name_not_blank CHECK (trim(name) <> ''),
     faction_id BIGINT       NOT NULL REFERENCES faction (id)
 );
